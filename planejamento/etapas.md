@@ -8,13 +8,14 @@
 
 **Entrega:** inventário conferido e fontes recuperáveis identificadas.
 
-## 1. Base Laravel + React e modelo de dados
+## 1. Base Laravel + React + MySQL e ambiente Docker
 
-- Montar Laravel + React via Inertia em paralelo ao protótipo, com login pessoal e cadastro público desativado. Reaproveitar navegação e estilos do HTML.
-- Modelar conta, planos, temas, vínculo tema–plano, vínculo tema–prova, edições e acervo. O progresso pertence ao plano; a procedência da questão e os vínculos de edital são independentes.
-- Guardar o estado sincronizado no servidor. Manter PDFs pessoais acessíveis só após autenticação e validar os arquivos recebidos.
+1. Montar a base Laravel + React em paralelo ao protótipo, com Inertia como proposta de integração. Preparar `Dockerfile.dev`, `docker-compose.yml`, `.dockerignore` e `.env.example` para usar MySQL desde a primeira migração.
+2. Adaptar o wrapper `./centralizador-estudos` e `docker/dev/setup.sh` dos modelos fornecidos. Validar instalação, inicialização e persistência conforme o [planejamento do ambiente](ambiente-desenvolvimento.md).
+3. Configurar login pessoal com cadastro público desativado e reaproveitar a navegação e os estilos do HTML. Modelar conta, planos, temas, vínculos tema–plano e tema–prova, edições e acervo. O progresso pertence ao plano; a procedência da questão e os vínculos de edital são independentes.
+4. Guardar o estado sincronizado no servidor, com persistência no MySQL. Manter PDFs pessoais acessíveis só após autenticação e validar os arquivos recebidos.
 
-**Entrega:** entrar com a mesma conta em dois dispositivos e consultar os mesmos planos.
+**Entrega:** preparar e subir o ambiente com `./centralizador-estudos setup` e `./centralizador-estudos dev`, confirmar que o MySQL mantém os dados depois de recriar os containers e, com a mesma conta em dois dispositivos, consultar os mesmos planos na mesma instância.
 
 ## 2. Curadoria e carga do acervo
 
