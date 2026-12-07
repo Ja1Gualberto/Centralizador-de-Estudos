@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residência Psi 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, soft study companion; nothing loud, nothing to read twice.
+   IDEA: two exam tracks (ENARE slate, USP mauve) crossing in a shared plum core — a study agenda.
+   PICTURE: overlap diagram of the two editais with live progress; the week-by-week plan.
+   COLOUR and TYPE: winter palette from the user — mist, snow, mauve, plum, blush pink; Fraunces + Instrument Sans.
+   LAYOUT: tab bar, one working view at a time, stacked under 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf9fb,#16131a);--bg2:light-dark(#f3eef1,#211c26);--bg3:light-dark(#e7dfe4,#2d2633);
+--ink:light-dark(#2a2230,#efe9f1);--mut:light-dark(#6e6474,#a99fb0);--line:light-dark(#e2d8de,#352d3b);
+--bo:light-dark(#5a2d82,#c7a4e6);--en:light-dark(#4f6389,#a9b8d6);--us:light-dark(#86576b,#d9a1b6);
+--rose:light-dark(#c47f99,#e7a9c0);--blush:light-dark(#f7e6ec,#3a2731);--ok:light-dark(#3d7d68,#7cc9ac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:18px}
+a{color:var(--bo)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px) 0;flex-wrap:wrap}
+.brand{font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--bo)}
+.sync{font-size:13px;color:var(--mut);margin-left:auto}
+nav{display:flex;gap:2px;overflow-x:auto;padding:6px max(4vw,14px) 0;scrollbar-width:none}
+nav a{flex:none;padding:10px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-bottom-color:var(--rose)}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,14px) 64px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.card{background:var(--bg2);border-radius:18px;padding:18px}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--bo);color:var(--bg);border-color:var(--bo)}
+button.en{background:var(--en);color:var(--bg);border-color:var(--en)}button.us{background:var(--us);color:var(--bg);border-color:var(--us)}
+button.rose{background:var(--rose);color:var(--bg);border-color:var(--rose)}
+button.ghost{background:transparent}button.sm{min-height:36px;padding:4px 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:110px;resize:vertical}
+label{font-size:14px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.c-both{background:color-mix(in srgb,var(--bo) 14%,transparent);color:var(--bo)}
+.c-enare{background:color-mix(in srgb,var(--en) 16%,transparent);color:var(--en)}
+.c-usp{background:color-mix(in srgb,var(--us) 16%,transparent);color:var(--us)}
+.c-rose{background:var(--blush);color:var(--rose)}
+.bar{height:8px;border-radius:9px;background:var(--bg3);overflow:hidden}.bar i{display:block;height:100%;background:var(--bo);border-radius:9px}
+.big{font-family:Fraunces,serif;font-size:clamp(30px,5vw,44px);line-height:1}
+.rungrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}@media(max-width:760px){.rungrid{grid-template-columns:1fr}}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.venn{width:100%;height:auto;display:block}
+.focus{border:2px solid var(--bo);background:var(--bg)}
+.tp{border-top:1px solid var(--line);padding:12px 0}.tp:first-child{border-top:0}
+.tp .h{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.tp .n{font-weight:600;flex:1 1 260px}
+.tg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tg button{min-height:36px;padding:4px 10px;font-size:13px;border-radius:9px}
+.tg button.done{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.dots button{min-height:36px;width:30px;padding:0;font-size:18px;border:0;background:transparent;color:var(--line)}
+.dots button.on{color:var(--rose)}
+details summary{cursor:pointer;color:var(--mut);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button.on,.sub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+/* plano */
+.wkpat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wkpat div{border-radius:12px;padding:10px;background:var(--bg);font-size:14px;min-height:84px}
+.wkpat b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+@media(max-width:700px){.wkpat{grid-template-columns:1fr 1fr}}
+.tl{display:flex;height:46px;border-radius:12px;overflow:hidden;margin:8px 0 4px}
+.tl span{display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--bg);white-space:nowrap;overflow:hidden;padding:0 4px}
+.tlk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.tlk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.week{border-top:1px solid var(--line)}
+.week summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 0;font-size:15px;color:var(--ink)}
+.week summary::-webkit-details-marker{display:none}
+.day{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px}
+.day.today{background:var(--blush)}
+.day time{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;font-size:14px}
+.day .k{border-left:4px solid var(--c);padding-left:10px}
+.ck{width:36px;height:36px;min-height:36px;padding:0;justify-content:center;border-radius:50%;font-size:16px}
+.ck.on{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+/* simulado */
+.qgrid{display:flex;flex-wrap:wrap;gap:6px}
+.qgrid button{min-height:38px;width:42px;padding:0;font-size:13px;justify-content:center}
+.qgrid .ans{background:var(--bg3)}.qgrid .cur{outline:2px solid var(--ink)}.qgrid .flg{border-color:var(--rose);border-width:2px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;font-weight:400;align-items:flex-start;margin:6px 0;padding:12px 14px;min-height:48px}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);font-size:14px}
+.opt.sel{border-color:var(--bo);background:color-mix(in srgb,var(--bo) 9%,var(--bg))}.opt.sel b{background:var(--bo);color:var(--bg)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--us);background:color-mix(in srgb,var(--us) 12%,var(--bg))}
+.clock{font-variant-numeric:tabular-nums;font-family:Fraunces,serif;font-size:30px}
+.stem{white-space:pre-wrap;font-size:17px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.note{border-left:4px solid var(--rose);padding:10px 14px;background:var(--blush);border-radius:0 12px 12px 0}
+/* flashcards */
+.flash{min-height:260px;display:grid;place-items:center;text-align:center;padding:28px;border-radius:22px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px -18px color-mix(in srgb,var(--bo) 60%,transparent)}
+.flash .f{font-family:Fraunces,serif;font-size:clamp(20px,3vw,26px);line-height:1.3;white-space:pre-wrap}
+.flash .b{white-space:pre-wrap;font-size:17px;margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);width:100%}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.grades button{flex-direction:column;justify-content:center;gap:0;padding:6px}
+.grades small{font-weight:400;font-size:12px;opacity:.85}
+@media(max-width:480px){.grades{grid-template-columns:1fr 1fr}}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--blush);color:var(--rose);display:grid;place-items:center;font-weight:600}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.ex{grid-template-columns:1fr}}
+.ex div{border-radius:12px;padding:12px;background:var(--bg);font-size:14px}
+/* currículo */
+.boxes{display:flex;gap:4px;flex-wrap:wrap}
+.boxes i{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line)}
+.boxes i.ok{background:var(--bo);border-color:var(--bo)}.boxes i.pv{border-color:var(--rose);background:var(--blush)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;z-index:30;padding:16px}
+.modal>div{background:var(--bg);border-radius:16px;padding:22px;max-width:460px;width:100%}
+ul.tight{margin:.3em 0;padding-left:1.2em}ul.tight li{margin:.25em 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.hbar{grid-template-columns:minmax(0,1fr) 70px 44px}.day{grid-template-columns:3.8em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fill{transition:stroke-dashoffset .8s ease}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top"><span class="brand">Residência Psi</span><span class="sync" id="sync">Carregando…</span><button id="inst" class="sm rose" hidden>Instalar no computador</button></div>
+  <nav id="nav"><a href="#hoje">Hoje</a><a href="#plano">Cronograma</a><a href="#conteudos">Conteúdos</a><a href="#flashcards">Flashcards</a><a href="#simulados">Simulados</a><a href="#desempenho">Desempenho</a><a href="#curriculo">Currículo USP</a><a href="#guia">Provas</a></nav>
+</header>
+<main id="view"><p class="mut">Carregando…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ---------- conteúdo dos editais ---------- */
+const TOPICS=[
+{id:'b1',g:'base',t:'both',w:2,n:'História das políticas de saúde e Reforma Sanitária',d:'ENARE 1.1 · USP: Paim et al., "O sistema de saúde brasileiro" (Lancet, 2011).'},
+{id:'b2',g:'base',t:'both',w:3,n:'SUS: Lei 8.080/90, Lei 8.142/90 e Decreto 7.508/11',d:'Princípios, diretrizes, organização, financiamento, controle social, regiões de saúde, portas de entrada. ENARE 1.2 · USP Anexo I + "O SUS de A a Z".'},
+{id:'b3',g:'base',t:'both',w:3,n:'Redes de Atenção à Saúde (Portaria 4.279/2010)',d:'Atributos da RAS, APS ordenadora, pontos de atenção, linhas de cuidado. ENARE 1.3 · USP Anexos I e XII.'},
+{id:'b4',g:'base',t:'both',w:3,n:'PNAB (Portaria 2.436/2017), ESF e eMulti (Portaria 635/2023)',d:'Tipos de equipe, atribuições, território, NASF → eMulti. ENARE 1.5 · USP Anexo I.'},
+{id:'b5',g:'base',t:'both',w:3,n:'Política Nacional de Humanização, clínica ampliada e PTS',d:'HumanizaSUS – documento base; "Clínica ampliada, equipe de referência e PTS" (MS, 2007); "Clínica ampliada e compartilhada" (MS, 2009). ENARE 1.7 · USP Anexos I e XII.'},
+{id:'b6',g:'base',t:'both',w:2,n:'Bioética',d:'ENARE 1.9 · USP: Vidal et al., "Problemas bioéticos na ESF" (2014).'},
+{id:'b7',g:'base',t:'both',w:2,n:'Trabalho em equipe e interprofissionalidade',d:'ENARE 1.11 · USP: Peduzzi et al. (2020).'},
+{id:'b8',g:'base',t:'enare',w:3,n:'Inclusão de grupos vulnerabilizados e equidade',d:'Crianças e adolescentes, idosos, LGBTQIA+, pessoas com deficiência, pop. em situação de rua, povos originários, pop. negra, quilombolas. ENARE 1.4.'},
+{id:'b9',g:'base',t:'enare',w:2,n:'Educação Permanente em Saúde (Portaria 198/2004)',d:'ENARE 1.6.'},
+{id:'b10',g:'base',t:'enare',w:2,n:'Política Nacional de Vigilância em Saúde',d:'Resolução CNS 588/2018. ENARE 1.8.'},
+{id:'b11',g:'base',t:'enare',w:2,n:'Programa Nacional de Segurança do Paciente (Portaria 529/2013)',d:'ENARE 1.10.'},
+{id:'b12',g:'base',t:'enare',w:1,n:'NR 32 – Segurança e saúde no trabalho em serviços de saúde',d:'Portaria 485/2005. ENARE 1.12.'},
+{id:'b13',g:'base',t:'usp',w:2,n:'Interpretação de textos da área da saúde',d:'7 das 40 questões da P1 da USP. Provas anteriores da FUVEST.'},
+{id:'p1',g:'psi',t:'both',w:3,n:'Ética e Código de Ética Profissional do Psicólogo',d:'Resolução CFP 10/2005. ENARE 13.6 e 13.23 · USP bibliografia 2.'},
+{id:'p2',g:'psi',t:'both',w:3,n:'Saúde Mental: Reforma Psiquiátrica, Lei 10.216/2001 e RAPS',d:'CAPS, desinstitucionalização, tipos de internação, paradigmas. ENARE 13.13, 13.19, 13.20 · USP: Lei 10.216; CFP (2013).'},
+{id:'p3',g:'psi',t:'both',w:3,n:'Apoio matricial / matriciamento em saúde mental',d:'USP: Guia Prático de Matriciamento (Chiaverini, 2011) · ENARE 13.21.'},
+{id:'p4',g:'psi',t:'both',w:2,n:'Acolhimento e escuta clínica',d:'ENARE 13.5 · USP: Moretto (2016).'},
+{id:'p5',g:'psi',t:'both',w:3,n:'Entrevista psicológica',d:'ENARE 13.15 · USP: Bleger, Temas de psicologia.'},
+{id:'p6',g:'psi',t:'both',w:3,n:'Psicopatologia e exame psíquico',d:'ENARE 13.28 · USP: Dalgalarrondo caps. 1–3; Moraes & Macedo (2018).'},
+{id:'p7',g:'psi',t:'both',w:2,n:'Teorias e técnicas psicoterápicas; prática baseada em evidências',d:'ENARE 13.11 e 13.13 · USP: Leonardi & Meyer (2015).'},
+{id:'p8',g:'psi',t:'both',w:2,n:'Trabalho com grupos e psicoterapia de grupo',d:'ENARE 13.11 · USP: Bleger (grupos operativos).'},
+{id:'p9',g:'psi',t:'both',w:3,n:'Psicologia hospitalar e clínico-hospitalar',d:'ENARE 13.9 · USP: CFP, Referências técnicas hospitalares (2019); Moretto & Priszkulnik (2014); Schmidt et al. (Fiocruz, 2020).'},
+{id:'p10',g:'psi',t:'both',w:3,n:'Avaliação psicológica e psicodiagnóstico',d:'ENARE 13.2 e 13.16 · USP: Cunha, Psicodiagnóstico-V, caps. 2–7, 10, 11.'},
+{id:'p11',g:'psi',t:'both',w:2,n:'Psicologia no SUS, políticas públicas e formação do psicólogo',d:'ENARE 13.7 e 13.10 · USP: Dimenstein (2000).'},
+{id:'p12',g:'psi',t:'both',w:2,n:'Inserção do psicólogo na equipe multiprofissional',d:'ENARE 13.1 · USP: Moretto & Priszkulnik (2014); Casanova et al. (2015).'},
+{id:'p13',g:'psi',t:'both',w:2,n:'Psicologia nas Redes de Atenção e linhas de cuidado',d:'ENARE 13.17 · USP: Portaria 4.279/2010; Res. CFP 17/2022.'},
+{id:'e1',g:'psi',t:'enare',w:2,n:'Comunicação em saúde e notícias difíceis',d:'ENARE 13.3.'},
+{id:'e2',g:'psi',t:'enare',w:2,n:'Cuidados paliativos',d:'ENARE 13.4.'},
+{id:'e3',g:'psi',t:'enare',w:2,n:'Luto e perdas',d:'ENARE 13.8.'},
+{id:'e4',g:'psi',t:'enare',w:2,n:'Trabalho do psicólogo junto à família',d:'ENARE 13.14.'},
+{id:'e5',g:'psi',t:'enare',w:2,n:'Psicologia na Saúde da Família / Atenção Básica',d:'ENARE 13.18.'},
+{id:'e6',g:'psi',t:'enare',w:2,n:'Saúde do trabalhador: PNSTT, esgotamento, notificação compulsória',d:'ENARE 13.21 (Portaria 1.823/2012).'},
+{id:'e7',g:'psi',t:'enare',w:1,n:'Psicólogo e educação permanente em saúde',d:'ENARE 13.22.'},
+{id:'e8',g:'psi',t:'enare',w:3,n:'Atenção integral a usuários de álcool e outras drogas',d:'Redução de danos, CAPS AD. ENARE 13.24.'},
+{id:'e9',g:'psi',t:'enare',w:3,n:'Registros e documentos (Res. CFP 01/2009 e 06/2019)',d:'Registro documental/prontuário; declaração, atestado, relatório, laudo, parecer. ENARE 13.12 e 13.25.'},
+{id:'e10',g:'psi',t:'enare',w:1,n:'Urgência subjetiva',d:'ENARE 13.26.'},
+{id:'e11',g:'psi',t:'enare',w:2,n:'Intervenção psicológica em emergências e crises',d:'ENARE 13.27.'},
+{id:'e12',g:'psi',t:'enare',w:3,n:'Suicídio: fatores de risco e intervenções',d:'ENARE 13.29.'},
+{id:'e13',g:'psi',t:'enare',w:1,n:'Vida adulta e envelhecimento',d:'ENARE 13.29.'},
+{id:'e14',g:'psi',t:'enare',w:2,n:'Aspectos emocionais da gravidez, parto e puerpério',d:'ENARE 13.30.'},
+{id:'e15',g:'psi',t:'enare',w:1,n:'DCN de Psicologia: atenção à saúde, comunicação, liderança, decisão',d:'ENARE 13.31.'},
+{id:'u1',g:'psi',t:'usp',w:2,n:'Psicologia institucional',d:'USP Anexo XII. Referência clássica: Bleger.'},
+{id:'u2',g:'psi',t:'usp',w:2,n:'Resoluções CFP 11/2018 (TICs) e 17/2022 (parâmetros por nível de atenção)',d:'USP bibliografia 5 e 6.'},
+{id:'u3',g:'psi',t:'usp',w:3,n:'Prova dissertativa: estudo de caso (P2, peso 2)',d:'Treinada nos sábados de simulado USP. Critérios: compreensão do enunciado, adequação conceitual, coerência discursiva.'}];
+const TMAP=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const TL={both:'Comum às duas',enare:'Só ENARE',usp:'Só USP'};
+const GL={base:'SUS e políticas de saúde',psi:'Psicologia'};
+const ORDER=['b2','b3','b4','b5','b1','b6','b7','p1','p2','p3','b8','b9','b10','b11','b12','b13','p4','p5','p6','p10','p9','p7','p8','p11','p12','p13','e9','e12','e8','e1','e2','e3','e4','e5','e6','e11','e14','e7','e10','e13','e15','u1','u2'];
+const BLOCK=id=>{const i=ORDER.indexOf(id);return i<0?TMAP[id].t:i<16?'base':i<26?'psi':TMAP[id].t};
+const BL={base:['SUS, ética e saúde mental','var(--bo)'],psi:['Psicologia comum','color-mix(in srgb,var(--bo) 60%,var(--rose))'],enare:['Exclusivos ENARE','var(--en)'],usp:['Exclusivos USP','var(--us)'],geral:['Revisão geral','var(--rose)'],final:['Reta final','var(--ink)']};
+const DN=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const CVC=[
+{id:'est',n:'Estágio extracurricular',r:'1,5 cada · mín. 30h',p:1.5,max:3},
+{id:'ic',n:'Iniciação Científica concluída',r:'0,5 cada · mín. 1 ano',p:0.5,max:1},
+{id:'ext',n:'Ligas, extensão, monitorias e representação',r:'0,25 cada · mín. 30h',p:0.25,max:2},
+{id:'apr',n:'Apresentação oral ou pôster',r:'0,5 cada',p:0.5,max:1},
+{id:'cur',n:'Cursos e eventos',r:'0,25 cada',p:0.25,max:3}];
+
+/* ---------- utilitários ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>new Date(s+'T12:00:00').getDay();
+const diff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const fd=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.',''):'';
+const hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const nf=(x,d=2)=>x.toFixed(d).replace('.',',');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function ask(msg,ok='Confirmar'){return new Promise(r=>{const m=document.createElement('div');m.className='modal';m.innerHTML='<div><p>'+esc(msg)+'</p><div class="row"><span class="sp"></span><button data-x="0">Cancelar</button><button class="pri" data-x="1">'+esc(ok)+'</button></div></div>';m.onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){m.remove();r(x==='1')}};document.body.append(m);m.querySelector('.pri').focus()})}
+
+/* ---------- estado ---------- */
+const DEF={v:2,settings:{enare:'2027-09-12',usp:'2027-09-26',goal:90,newPerDay:15},plan:{start:'2027-02-01',ids:null},topics:{},days:{},log:{},fcNew:{}};
+const merge=o=>{const s=Object.assign(structuredClone(DEF),o||{});s.settings=Object.assign(structuredClone(DEF.settings),s.settings||{});s.plan=Object.assign(structuredClone(DEF.plan),s.plan||{});delete s.routine;return s};
+let S=merge(ls.get('rp-state'));
+let DB=null,cloud=false,QS={ENARE:[],USP:[]},STQ=[],DBQ={ENARE:[],USP:[]},STC=[],DBC=[],ATT=[],CASES=[],ESS=[],CARDS=[],CV=[];
+const remix=()=>{['ENARE','USP'].forEach(ex=>QS[ex]=STQ.filter(q=>q.exam===ex).concat(DBQ[ex]));CASES=STC.concat(DBC)};
+const allQ=()=>QS.ENARE.concat(QS.USP);const qById=id=>allQ().find(q=>q.id===id);
+let saveT,chain=Promise.resolve();
+function save(){ls.set('rp-state',S);clearTimeout(saveT);saveT=setTimeout(()=>{if(!DB)return;chain=chain.then(()=>DB.doc('state/main').set(JSON.parse(JSON.stringify(S)))).then(()=>setSync(),e=>setSync(e))},700)}
+function setSync(e){$('#sync').textContent=e?'Erro ao salvar, nova tentativa na próxima alteração':cloud?'Salvo na sua conta':'Salvo neste navegador'}
+const tp=id=>S.topics[id]||(S.topics[id]={t:null,q:null,r:[],c:0,note:''});
+const IV=[7,30,60];
+function due(id){const x=S.topics[id];if(!x||!x.t||x.r.length>=3)return null;return addD(x.t,IV[x.r.length])}
+
+/* ---------- cronograma ---------- */
+const DAYS_W={3:3,2:2,1:1};
+function partText(p,n){if(n===1)return'Teoria + 10 a 15 questões + flashcards dos erros';if(p===1)return'Teoria: leitura do texto/lei e resumo curto';if(p<n)return'Fim da teoria + 15 questões';return'Questões do tema + flashcards dos erros'}
+let SCH=null;
+function schedule(){
+  const st=S.plan.start,ids=(S.plan.ids||ORDER).filter(id=>TMAP[id]),q=[];
+  ids.forEach(id=>{const n=DAYS_W[TMAP[id].w];for(let p=1;p<=n;p++)q.push({id,p,n})});
+  const endExam=S.settings.usp>S.settings.enare?S.settings.usp:S.settings.enare;
+  const finalFrom=addD(S.settings.enare,-21);
+  const out=[];let simN=0;
+  for(let d=st;d<=endExam;d=addD(d,1)){const w=dow(d),wk=Math.floor(diff(st,d)/7);
+    if(d===S.settings.enare){out.push({d,k:'prova',ex:'ENARE',wk});continue}
+    if(d===S.settings.usp){out.push({d,k:'prova',ex:'USP',wk});continue}
+    if(w>=1&&w<=4){if(q.length&&d<finalFrom){const x=q.shift();out.push(Object.assign({d,k:'tp',wk},x))}else out.push({d,k:d>=finalFrom?'final':'geral',wk})}
+    else if(w===5)out.push({d,k:d>=finalFrom?'final':'rev',wk});
+    else if(w===6&&wk>=1&&wk%2===1){const ex=simN%2===0?'ENARE':'USP';simN++;out.push({d,k:'sim',ex,full:d>='2027-07-01',wk})}}
+  return{list:out,left:q.length,byDate:Object.fromEntries(out.map(x=>[x.d,x]))};
+}
+function dayInfo(x){
+  if(x.k==='tp'){const t=TMAP[x.id];return{t:t.n,s:(x.n>1?'Parte '+x.p+' de '+x.n+' · ':'')+partText(x.p,x.n),c:BL[BLOCK(x.id)][1],chip:t.t}}
+  if(x.k==='rev')return{t:'Revisão da semana',s:'Flashcards do dia, revisões pendentes e questões misturadas dos temas da semana',c:'var(--rose)'};
+  if(x.k==='sim')return{t:'Simulado '+x.ex+(x.full?' completo':' temático'),s:x.full?(x.ex==='ENARE'?'100 questões em 5h':'40 questões + dissertativa em 4h'):(x.ex==='USP'?'20 a 30 questões dos temas vistos + 1 dissertativa':'20 a 30 questões dos temas vistos, no ritmo de 3 min cada'),c:x.ex==='ENARE'?'var(--en)':'var(--us)'};
+  if(x.k==='geral')return{t:'Revisão geral',s:'Temas com menor acerto em Desempenho: releia o resumo e refaça as erradas',c:'var(--rose)'};
+  if(x.k==='final')return{t:'Reta final',s:'Revisões curtas, flashcards e caderno de erros. Nada de tema novo.',c:'var(--ink)'};
+  if(x.k==='prova')return{t:'Prova '+x.ex,s:x.ex==='ENARE'?'Treineira · 5h':'Treineira · 4h, às 13h',c:x.ex==='ENARE'?'var(--en)':'var(--us)'};
+}
+function markDay(x,on){if(on)S.days[x.d]=1;else delete S.days[x.d];if(x.k==='tp'&&x.p===x.n){const t=tp(x.id);if(on&&!t.t)t.t=x.d>today()?today():x.d;}save()}
+
+/* ---------- roteamento ---------- */
+const VIEWS={hoje:vHoje,plano:vPlano,conteudos:vCont,flashcards:vFlash,simulados:vSim,desempenho:vDes,curriculo:vCv,guia:vGuia};
+function route(){const h=location.hash.slice(1);const k=VIEWS[h]?h:'hoje';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));SCH=schedule();VIEWS[k]()}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+const V=()=>$('#view');
+
+/* ---------- HOJE ---------- */
+function venn(){
+  const c={both:[0,0],enare:[0,0],usp:[0,0]};TOPICS.forEach(t=>{c[t.t][1]++;if(S.topics[t.id]&&S.topics[t.id].t)c[t.t][0]++});
+  const ring=(cx,col,p)=>{const r=34,L=2*Math.PI*r;return`<circle cx="${cx}" cy="150" r="${r}" fill="none" stroke="var(--bg)" stroke-width="5"/><circle class="fill" cx="${cx}" cy="150" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}" transform="rotate(-90 ${cx} 150)"/>`};
+  const p=k=>c[k][1]?c[k][0]/c[k][1]:0;
+  return`<svg class="venn" viewBox="0 0 520 290" role="img" aria-label="Temas: ${c.both[1]} comuns, ${c.enare[1]} só ENARE, ${c.usp[1]} só USP"><circle cx="190" cy="150" r="125" fill="color-mix(in srgb,var(--en) 16%,transparent)"/><circle cx="330" cy="150" r="125" fill="color-mix(in srgb,var(--us) 16%,transparent)"/><path d="M260 46 A125 125 0 0 1 260 254 A125 125 0 0 1 260 46Z" fill="color-mix(in srgb,var(--bo) 22%,transparent)"/>${ring(130,'var(--en)',p('enare'))}${ring(260,'var(--bo)',p('both'))}${ring(390,'var(--us)',p('usp'))}<g font-family="Fraunces,serif" font-size="22" text-anchor="middle" fill="var(--ink)"><text x="130" y="158">${c.enare[0]}/${c.enare[1]}</text><text x="260" y="158">${c.both[0]}/${c.both[1]}</text><text x="390" y="158">${c.usp[0]}/${c.usp[1]}</text></g><g font-size="14" font-weight="600" text-anchor="middle"><text x="130" y="210" fill="var(--en)">Só ENARE</text><text x="260" y="210" fill="var(--bo)">Comum</text><text x="390" y="210" fill="var(--us)">Só USP</text><text x="110" y="18" fill="var(--en)" font-size="16">ENARE</text><text x="410" y="18" fill="var(--us)" font-size="16">USP</text></g></svg>`;
+}
+function vHoje(){
+  const T=today(),d=new Date(),w=d.getDay(),x=SCH.byDate[T];
+  const revs=TOPICS.map(t=>({t,d:due(t.id)})).filter(r=>r.d&&r.d<=T).sort((a,b)=>a.d<b.d?-1:1);
+  const fcDue=fcQueue().length;
+  const mon=addD(T,-((w+6)%7));let wmin=0;for(let i=0;i<7;i++)wmin+=S.log[addD(mon,i)]||0;
+  const goalW=S.settings.goal*5,lg=S.log[T]||0;
+  const cd=k=>{const n=diff(T,S.settings[k]);return n>=0?n:'—'};
+  let focus;
+  if(T<S.plan.start)focus=`<div class="xs mut">O cronograma começa em ${fd(S.plan.start)}</div><h3 style="margin:.3em 0">Até lá, sem pressão</h3><ul class="tight sm"><li>Leia a aba Flashcards → Como usar e crie seus primeiros cards.</li><li>Se der vontade, faça uma prova anterior de cada banca só para conhecer o estilo.</li><li>Ajuste as datas em Cronograma quando os editais saírem.</li></ul><a class="btn" href="#plano">Ver cronograma</a>`;
+  else if(x){const i=dayInfo(x),done=!!S.days[T];focus=`<div class="xs mut">Hoje</div><h3 style="margin:.3em 0">${esc(i.t)}</h3>${i.chip?`<span class="chip c-${i.chip}">${TL[i.chip]}</span>`:''}<p class="sm" style="margin:.5em 0">${esc(i.s)}</p>${x.k==='tp'?`<details><summary>O que estudar</summary><p class="sm">${esc(TMAP[x.id].d)}</p></details>`:''}<div class="row" style="margin-top:10px"><button class="${done?'':'pri'}" id="dayck">${done?'✓ Concluído · desfazer':'Marcar como concluído'}</button>${x.k==='sim'?'<a class="btn" href="#simulados">Abrir simulados</a>':''}${x.k==='rev'||x.k==='final'?'<a class="btn" href="#flashcards">Flashcards</a>':''}</div>`}
+  else focus=`<div class="xs mut">Hoje</div><h3 style="margin:.3em 0">${w===0||w===6?'Fim de semana livre':'Dia livre'}</h3><p class="sm">Se sobrar um tempinho, ${fcDue?fcDue+' flashcards esperando.':'nada pendente.'}</p>`;
+  const nextSim=SCH.list.find(y=>y.k==='sim'&&y.d>=T);
+  V().innerHTML=`<div class="hero"><section>
+    <h1>${esc(DN[w])}, ${esc(d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}</h1>
+    <div class="card focus" style="margin:14px 0">${focus}</div>
+    <div class="grid g3">
+     <a class="card" href="#flashcards" style="text-decoration:none;color:inherit"><div class="xs mut">Flashcards para hoje</div><div class="big" style="color:var(--rose)">${fcDue}</div></a>
+     <div class="card"><div class="xs mut">Revisões de tema</div><div class="big">${revs.length}</div></div>
+     <div class="card"><div class="xs mut">Próximo simulado</div><div class="big" style="font-size:26px;margin-top:6px">${nextSim?fd(nextSim.d):'—'}</div><div class="xs mut">${nextSim?nextSim.ex:''}</div></div>
+    </div>
+    ${revs.length?`<div class="card" style="margin-top:14px"><h3>Revisões de tema</h3>${revs.slice(0,6).map(r=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="sp">${esc(r.t.n)}<br><span class="xs mut">Revisão ${S.topics[r.t.id].r.length+1} de 3</span></span><button class="sm" data-rev="${r.t.id}">Feita</button></div>`).join('')}</div>`:''}
+    <div class="card" style="margin-top:14px"><div class="row"><h3 style="margin:0">Quanto estudei hoje</h3><span class="sp"></span><span class="sm mut">${nf(wmin/60,1)}h de ${nf(goalW/60,1)}h na semana</span></div>
+     <div class="bar" style="margin:10px 0"><i style="width:${Math.min(100,pct(wmin,goalW))}%;background:var(--rose)"></i></div>
+     <div class="row">${[30,60,90,120].map(m=>`<button class="sm ${lg===m?'pri':''}" data-log="${m}">${m} min</button>`).join('')}${lg?'<button class="sm ghost" data-log="0">Limpar</button>':''}</div></div>
+   </section><section>
+    <div class="card">${venn()}<p class="sm mut" style="margin:6px 0 0">Temas com teoria concluída</p></div>
+    <div class="grid g3" style="margin-top:14px">
+     <div class="card"><div class="xs mut">ENARE</div><div class="big" style="color:var(--en)">${cd('enare')}</div><div class="xs mut">dias · ${fd(S.settings.enare)}</div></div>
+     <div class="card"><div class="xs mut">USP</div><div class="big" style="color:var(--us)">${cd('usp')}</div><div class="xs mut">dias · ${fd(S.settings.usp)}</div></div></div>
+    <p class="xs mut">Datas estimadas. Atualize em Cronograma quando os editais saírem.</p>
+   </section></div>`;
+  const dc=$('#dayck');if(dc)dc.onclick=()=>{markDay(x,!S.days[T]);vHoje()};
+  V().querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{tp(b.dataset.rev).r.push(T);save();vHoje()});
+  V().querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>{const m=+b.dataset.log;if(m)S.log[T]=m;else delete S.log[T];save();vHoje()});
+}
+
+/* ---------- CRONOGRAMA ---------- */
+function vPlano(){
+  const T=today(),L=SCH.list;const st=S.plan.start,end=L.length?L[L.length-1].d:st,span=Math.max(1,diff(st,end)+1);
+  const segs=[];L.forEach(x=>{const b=x.k==='tp'?BLOCK(x.id):x.k==='geral'?'geral':x.k==='final'||x.k==='prova'?'final':null;if(!b)return;const s=segs[segs.length-1];if(s&&s.b===b)s.e=x.d;else segs.push({b,s:x.d,e:x.d})});
+  const merged=[];segs.forEach(s=>{const m=merged.find(y=>y.b===s.b&&diff(y.e,s.s)<=7);if(m)m.e=s.e;else merged.push(Object.assign({},s))});
+  const weeks={};L.forEach(x=>(weeks[x.wk]=weeks[x.wk]||[]).push(x));
+  const curWk=T<st?0:Math.floor(diff(st,T)/7);
+  const behind=L.filter(x=>x.k==='tp'&&x.d<T&&!S.days[x.d]).length;
+  V().innerHTML=`<h1>Cronograma</h1>
+  <div class="card"><div class="row" style="align-items:flex-end">
+   <label>Início<br><input type="date" id="dSt" value="${esc(S.plan.start)}"></label>
+   <label>Prova ENARE<br><input type="date" id="dEn" value="${esc(S.settings.enare)}"></label>
+   <label>Prova USP<br><input type="date" id="dUs" value="${esc(S.settings.usp)}"></label>
+   <label>Meta diária (min)<br><input type="number" id="dGo" min="15" max="480" step="15" value="${S.settings.goal}" style="width:110px"></label></div>
+   <p class="xs mut" style="margin:.6em 0 0">Datas das provas estimadas pelas de 2026 (ENARE 13/09, USP 27/09).</p></div>
+  <h2 style="margin-top:28px">A semana</h2>
+  <div class="wkpat">${[['Seg','Tema novo'],['Ter','Tema novo'],['Qua','Tema novo'],['Qui','Tema novo'],['Sex','Revisão da semana'],['Sáb','Simulado a cada 15 dias'],['Dom','Livre']].map(([a,b],i)=>`<div style="${i===4?'background:var(--blush)':i>=5?'background:transparent;border:1px dashed var(--line)':''}"><b>${a}</b>${b}</div>`).join('')}</div>
+  <p class="sm mut">Cada tema ocupa de 1 a 3 dias conforme o peso nas provas. Sábados de simulado alternam ENARE e USP; nos da USP entra uma dissertativa.</p>
+  <h2 style="margin-top:28px">Fases</h2>
+  <div class="tl">${merged.map(s=>`<span style="flex:${diff(s.s,s.e)+1};background:${BL[s.b][1]}" title="${esc(BL[s.b][0])}">${diff(s.s,s.e)>20?esc(BL[s.b][0]):''}</span>`).join('')}</div>
+  <div class="tlk">${merged.map(s=>`<span><i style="background:${BL[s.b][1]}"></i>${esc(BL[s.b][0])}: ${fd(s.s)} – ${fd(s.e)}</span>`).join('')}</div>
+  ${SCH.left?`<div class="note sm" style="margin-top:12px">${SCH.left} dias de conteúdo não couberam antes da reta final. Antecipe o início ou aumente o ritmo.</div>`:''}
+  ${behind?`<div class="note sm" style="margin-top:12px">${behind} dias de tema ficaram para trás. <button class="sm rose" id="replan" style="margin-left:8px">Reorganizar a partir de segunda</button></div>`:''}
+  <h2 style="margin-top:28px">Semana a semana</h2>
+  <div>${Object.entries(weeks).map(([k,ds])=>{const tpDays=ds.filter(x=>x.k!=='sim'&&x.k!=='prova');const dn=ds.filter(x=>S.days[x.d]).length;const k2=+k;
+   return`<details class="week" ${k2===curWk?'open':''}><summary><b>Semana ${k2+1}</b><span class="mut sm">${fd(ds[0].d)} – ${fd(ds[ds.length-1].d)}</span><span class="sp"></span><span class="sm mut">${dn}/${ds.length}</span></summary>
+   ${ds.map(x=>{const i=dayInfo(x);return`<div class="day ${x.d===T?'today':''}"><time>${DS[dow(x.d)]} ${new Date(x.d+'T12:00:00').getDate()}</time><div class="k" style="--c:${i.c}"><b class="sm">${esc(i.t)}</b><div class="xs mut">${esc(i.s)}</div></div><button class="ck ${S.days[x.d]?'on':''}" data-day="${x.d}" aria-label="Concluído">✓</button></div>`}).join('')}</details>`}).join('')}</div>`;
+  const setS=(k,v)=>{S.settings[k]=v;save();route()};
+  $('#dEn').onchange=e=>setS('enare',e.target.value);$('#dUs').onchange=e=>setS('usp',e.target.value);
+  $('#dGo').onchange=e=>{S.settings.goal=Math.max(15,+e.target.value||90);save()};
+  $('#dSt').onchange=e=>{if(e.target.value){S.plan.start=e.target.value;save();route()}};
+  const rp=$('#replan');if(rp)rp.onclick=async()=>{if(!(await ask('Os temas ainda sem teoria concluída serão redistribuídos a partir da próxima segunda. Continuar?','Reorganizar')))return;const w=dow(T);S.plan.start=addD(T,w===1?0:(8-w)%7||7);S.plan.ids=ORDER.filter(id=>!(S.topics[id]&&S.topics[id].t));save();route()};
+  V().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const x=SCH.byDate[b.dataset.day];markDay(x,!S.days[x.d]);b.classList.toggle('on',!!S.days[x.d])});
+}
+
+/* ---------- CONTEÚDOS ---------- */
+let CF='all',CQ='';
+function vCont(){
+  const fl=t=>(CF==='all'||t.t===CF)&&(!CQ||(t.n+' '+t.d).toLowerCase().includes(CQ));
+  const row=t=>{const x=S.topics[t.id]||{t:null,q:null,r:[],c:0,note:''};const du=due(t.id);const nC=CARDS.filter(c=>c.topic===t.id).length;
+    return`<div class="tp" data-id="${t.id}"><div class="h"><div class="n">${esc(t.n)}<div style="margin-top:4px"><span class="chip c-${t.t}">${TL[t.t]}</span> <span class="xs mut">peso ${t.w}${nC?' · '+nC+' flashcards':''}</span></div></div>
+     <div class="tg"><button class="${x.t?'done':''}" data-a="t">Teoria${x.t?' · '+fd(x.t):''}</button><button class="${x.q?'done':''}" data-a="q">Questões${x.q?' · '+fd(x.q):''}</button><button class="${x.r.length>=3?'done':''}" data-a="r" ${x.t?'':'disabled'}>Revisões ${x.r.length}/3</button></div>
+     <div class="dots">${[1,2,3].map(i=>`<button data-c="${i}" class="${x.c>=i?'on':''}" aria-label="Segurança ${i} de 3">★</button>`).join('')}</div></div>
+     ${du?`<div class="xs" style="margin-top:4px;color:${du<=today()?'var(--rose)':'var(--mut)'}">Próxima revisão: ${fd(du)}</div>`:''}
+     <details><summary>O que estudar e anotações</summary><p class="sm">${esc(t.d)}</p><textarea data-a="n" placeholder="Anotações, aulas do Gran, páginas lidas">${esc(x.note)}</textarea></details></div>`};
+  const sec=g=>{const L=TOPICS.filter(t=>t.g===g&&fl(t));if(!L.length)return'';const d=L.filter(t=>S.topics[t.id]&&S.topics[t.id].t).length;
+    return`<section class="card" style="margin-bottom:18px"><div class="row"><h2 style="margin:0">${GL[g]}</h2><span class="sp"></span><span class="sm mut">${d}/${L.length}</span></div><div class="bar" style="margin:10px 0 6px"><i style="width:${pct(d,L.length)}%"></i></div>${L.map(row).join('')}</section>`};
+  V().innerHTML=`<h1>Conteúdos</h1>
+   <div class="filters">${[['all','Todos'],['both','Comum às duas'],['enare','Só ENARE'],['usp','Só USP']].map(([k,l])=>`<button class="${CF===k?'on':''}" data-f="${k}">${l}</button>`).join('')}<input id="cq" placeholder="Buscar tema" value="${esc(CQ)}" style="flex:1 1 180px"></div>
+   ${sec('base')}${sec('psi')}<p class="xs mut">Teoria concluída agenda revisões em 7, 30 e 60 dias. Estrelas: sua segurança no tema.</p>`;
+  V().querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{CF=b.dataset.f;vCont()});
+  const q=$('#cq');q.oninput=()=>{CQ=q.value.toLowerCase().trim();clearTimeout(q.h);q.h=setTimeout(()=>{vCont();const n=$('#cq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
+  V().querySelectorAll('.tp').forEach(el=>{const id=el.dataset.id;
+    el.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;
+      if(a==='n'){b.onchange=()=>{tp(id).note=b.value;save();toast('Anotação salva')};return}
+      b.onclick=async()=>{const x=tp(id);
+        if(a==='t'){if(x.t&&!(await ask('Desmarcar a teoria apaga as revisões deste tema. Continuar?','Desmarcar')))return;x.t=x.t?null:today();if(!x.t)x.r=[]}
+        if(a==='q')x.q=x.q?null:today();
+        if(a==='r'){if(x.r.length>=3){if(await ask('Zerar as revisões deste tema?','Zerar'))x.r=[];else return}else x.r.push(today())}
+        save();vCont()}});
+    el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const x=tp(id),c=+b.dataset.c;x.c=x.c===c?0:c;save();vCont()})});
+}
+
+/* ---------- FLASHCARDS ---------- */
+let FV='rev',FS=null,FPRE=null,FT='';
+function fcQueue(){const T=today();const dueOld=CARDS.filter(c=>c.reps>0&&c.due<=T);const newToday=(S.fcNew[T]||0);const fresh=CARDS.filter(c=>!c.reps).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:1).slice(0,Math.max(0,S.settings.newPerDay-newToday));return dueOld.sort((a,b)=>a.due<b.due?-1:1).concat(fresh)}
+function nextIvl(c,g){const ivl=c.ivl||0,e=c.ease||2.5;
+  if(g===0)return{ivl:0,ease:Math.max(1.3,e-.2)};
+  if(g===1)return{ivl:Math.max(1,Math.round(ivl*1.2)),ease:Math.max(1.3,e-.15)};
+  if(g===2)return{ivl:ivl?Math.round(ivl*e):1,ease:e};
+  return{ivl:ivl?Math.round(ivl*e*1.3):4,ease:e+.15}}
+const ivlTxt=n=>n===0?'hoje de novo':n===1?'1 dia':n<30?n+' dias':n<365?Math.round(n/30)+' meses':'1 ano+';
+let cw=Promise.resolve();
+function fcWrite(id,data){cw=cw.then(()=>DB.doc('cards/'+id).set(data)).catch(()=>toast('Não consegui salvar o card'));return cw}
+function vFlash(){
+  const tabs=[['rev','Revisar'],['cards','Meus cards'],['como','Como usar']];
+  const q=fcQueue();
+  V().innerHTML=`<h1>Flashcards</h1><div class="sub">${tabs.map(([k,l])=>`<button class="${FV===k?'on':''}" data-fv="${k}">${l}${k==='rev'&&q.length?' · '+q.length:''}</button>`).join('')}</div><div id="fv"></div>`;
+  V().querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FV=b.dataset.fv;if(FV!=='rev')FS=null;vFlash()});
+  if(!DB&&FV!=='como'){$('#fv').innerHTML='<p class="note sm">Os flashcards ficam guardados na sua conta. Abra o app pelo Claude, logada, para criar e revisar.</p>';return}
+  ({rev:fRev,cards:fCards,como:fComo})[FV]();
+}
+function fRev(){
+  if(!FS){const q=fcQueue();
+    if(!q.length){$('#fv').innerHTML=`<div class="card" style="text-align:center;padding:40px"><div class="big" style="color:var(--rose)">Tudo em dia</div><p class="mut">${CARDS.length?'Nenhum card para hoje. Volte amanhã.':'Você ainda não tem cards.'}</p><div class="row" style="justify-content:center"><button class="pri" id="tonew">Criar cards</button><button id="tocomo">Como usar</button></div></div>`;$('#tonew').onclick=()=>{FV='cards';vFlash()};$('#tocomo').onclick=()=>{FV='como';vFlash()};return}
+    const by={};q.forEach(c=>{by[c.topic||'']=(by[c.topic||'']||0)+1});
+    $('#fv').innerHTML=`<div class="card"><div class="row"><div class="sp"><div class="big" style="color:var(--rose)">${q.length}</div><div class="sm mut">${q.filter(c=>!c.reps).length} novos · ${q.filter(c=>c.reps).length} para revisar</div></div><button class="pri" id="fgo">Começar</button></div>
+     <div class="sm" style="margin-top:12px">${Object.entries(by).map(([k,v])=>`<span class="chip c-rose" style="margin:2px">${esc((TMAP[k]||{n:'Sem tema'}).n)} · ${v}</span>`).join('')}</div></div>`;
+    $('#fgo').onclick=()=>{FS={q:q.map(c=>c.id),i:0,show:false,done:0,again:0};fRev()};return}
+  if(FS.i>=FS.q.length){$('#fv').innerHTML=`<div class="card" style="text-align:center;padding:40px"><div class="big" style="color:var(--rose)">Sessão concluída</div><p class="mut">${FS.done} respostas · ${FS.again} vezes "errei"</p><button class="pri" id="fend">Fechar</button></div>`;$('#fend').onclick=()=>{FS=null;vFlash()};return}
+  const c=CARDS.find(x=>x.id===FS.q[FS.i]);if(!c){FS.i++;return fRev()}
+  const opts=[0,1,2,3].map(g=>nextIvl(c,g));
+  $('#fv').innerHTML=`<div class="row xs mut" style="margin-bottom:8px">${esc((TMAP[c.topic]||{n:''}).n)}<span class="sp"></span>${FS.i+1} de ${FS.q.length}</div>
+   <div class="flash"><div style="width:100%"><div class="f">${esc(c.front)}</div>${FS.show?`<div class="b">${esc(c.back)}</div>`:''}</div></div>
+   ${FS.show?`<div class="grades">${[['Errei','us'],['Difícil',''],['Bom','pri'],['Fácil','rose']].map(([l,cl],g)=>`<button class="${cl}" data-g="${g}">${l}<small>${ivlTxt(opts[g].ivl)}</small></button>`).join('')}</div>`:`<button class="pri" id="show" style="width:100%;margin-top:14px">Mostrar resposta</button>`}
+   <p class="xs mut" style="text-align:center">Tente responder em voz alta ou de cabeça antes de virar. Atalhos: espaço vira, 1–4 avaliam.</p>`;
+  const grade=async g=>{const n=nextIvl(c,g),T=today();const wasNew=!c.reps;const data=Object.assign({},c,{ivl:n.ivl,ease:Math.round(n.ease*100)/100,reps:(c.reps||0)+1,lapses:(c.lapses||0)+(g===0?1:0),due:addD(T,n.ivl),last:T});delete data.id;
+    if(wasNew){S.fcNew[T]=(S.fcNew[T]||0)+1;for(const k in S.fcNew)if(k<addD(T,-7))delete S.fcNew[k];save()}
+    Object.assign(c,data);FS.done++;if(g===0){FS.again++;FS.q.push(c.id)}FS.i++;FS.show=false;fcWrite(c.id,data);fRev()};
+  const sh=$('#show');if(sh)sh.onclick=()=>{FS.show=true;fRev()};
+  $('#fv').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+  document.onkeydown=e=>{if(location.hash!=='#flashcards'||!FS||e.target.matches('input,textarea,select'))return;if(e.key===' '&&!FS.show){e.preventDefault();FS.show=true;fRev()}else if(FS.show&&'1234'.includes(e.key)&&e.key.length===1)grade(+e.key-1)};
+}
+function fCards(){
+  const pre=FPRE||{};FPRE=null;
+  const L=CARDS.filter(c=>!FT||c.topic===FT).sort((a,b)=>(b.createdAt||'')<(a.createdAt||'')?-1:1);
+  const opts=sel=>`<option value="">Sem tema</option>${TOPICS.map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}`;
+  $('#fv').innerHTML=`<div class="grid g2"><div class="card"><h3>Novo card</h3>
+   <label>Tema<br><select id="n-t" style="width:100%">${opts(pre.topic||ls.get('rp-lt')||'')}</select></label>
+   <label style="display:block;margin-top:8px">Frente (pergunta)<textarea id="n-f" style="min-height:80px">${esc(pre.front||'')}</textarea></label>
+   <label style="display:block;margin-top:8px">Verso (resposta)<textarea id="n-b" style="min-height:80px">${esc(pre.back||'')}</textarea></label>
+   <button class="pri" id="n-s" style="margin-top:8px">Adicionar card</button>
+   <details style="margin-top:14px"><summary>Adicionar vários de uma vez</summary><p class="xs mut">Um card por linha, frente e verso separados por <b>::</b></p><textarea id="n-bulk" placeholder="Prazo para comunicar internação involuntária ao MP (Lei 10.216)? :: 72 horas"></textarea><button id="n-bs" style="margin-top:8px">Adicionar todos</button></details></div>
+   <div class="card"><div class="row"><h3 style="margin:0">Seus cards</h3><span class="sp"></span><span class="sm mut">${CARDS.length}</span></div>
+   <select id="f-t" style="width:100%;margin:10px 0"><option value="">Todos os temas</option>${TOPICS.filter(t=>CARDS.some(c=>c.topic===t.id)).map(t=>`<option value="${t.id}" ${FT===t.id?'selected':''}>${esc(t.n)} (${CARDS.filter(c=>c.topic===t.id).length})</option>`).join('')}</select>
+   ${L.slice(0,80).map(c=>`<details class="tp"><summary style="color:var(--ink)">${esc(c.front.length>110?c.front.slice(0,110)+'…':c.front)}<div class="xs mut">${c.reps?'próxima: '+fd(c.due):'novo'}${c.lapses?' · errou '+c.lapses+'x':''}</div></summary>
+     <textarea data-ef="${c.id}" style="min-height:70px;margin-top:8px">${esc(c.front)}</textarea><textarea data-eb="${c.id}" style="min-height:70px;margin-top:6px">${esc(c.back)}</textarea>
+     <div class="row" style="margin-top:6px"><button class="sm" data-es="${c.id}">Salvar</button><button class="sm ghost" data-ed="${c.id}">Apagar</button></div></details>`).join('')||'<p class="sm mut">Nenhum card ainda.</p>'}</div></div>`;
+  const add=async(f,b,t)=>{const T=today();await DB.collection('cards').add({topic:t,front:f,back:b,due:T,ivl:0,ease:2.5,reps:0,lapses:0,createdAt:new Date().toISOString()})};
+  $('#n-s').onclick=async()=>{const f=$('#n-f').value.trim(),b=$('#n-b').value.trim(),t=$('#n-t').value;if(!f||!b)return toast('Preencha frente e verso');ls.set('rp-lt',t);try{await add(f,b,t);toast('Card criado');$('#n-f').value='';$('#n-b').value='';$('#n-f').focus()}catch(e){toast('Erro ao salvar')}};
+  $('#n-bs').onclick=async()=>{const t=$('#n-t').value;const rows=$('#n-bulk').value.split('\n').map(l=>l.split('::')).filter(p=>p.length>=2&&p[0].trim()&&p[1].trim());if(!rows.length)return toast('Nenhuma linha no formato frente :: verso');let n=0;for(const r of rows){try{await add(r[0].trim(),r.slice(1).join('::').trim(),t);n++}catch(e){break}}toast(n+' cards criados');$('#n-bulk').value=''};
+  $('#f-t').onchange=e=>{FT=e.target.value;fCards()};
+  $('#fv').querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const id=b.dataset.es,c=CARDS.find(x=>x.id===id);const d=Object.assign({},c,{front:$(`[data-ef="${id}"]`).value.trim(),back:$(`[data-eb="${id}"]`).value.trim()});delete d.id;await fcWrite(id,d);toast('Card salvo')});
+  $('#fv').querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{if(!(await ask('Apagar este card?','Apagar')))return;try{await DB.doc('cards/'+b.dataset.ed).delete()}catch(e){toast('Erro ao apagar')}});
+}
+function fComo(){
+  $('#fv').innerHTML=`<div class="grid g2"><div class="card"><h2>Por que funciona</h2>
+   <p>Flashcard junta duas das técnicas de estudo com mais evidência: <b>recordação ativa</b> (puxar a resposta da memória, em vez de reler) e <b>repetição espaçada</b> (rever pouco antes de esquecer). Reler dá sensação de domínio; tentar lembrar é o que fixa.</p>
+   <p>O app calcula sozinho quando cada card volta. Card que você acerta fácil some por semanas; card que você erra volta no mesmo dia.</p>
+   <h3 style="margin-top:18px">A rotina</h3><ol class="steps">
+    <li><div><b>Estude o tema primeiro.</b> Card não ensina, ele mantém. Crie os cards depois da teoria e das questões.</div></li>
+    <li><div><b>Crie a partir dos seus erros.</b> Errou uma questão? O ponto que derrubou vira card. No gabarito do simulado tem o botão "Criar flashcard".</div></li>
+    <li><div><b>Revise todo dia, 10 a 20 minutos.</b> Antes do bloco de estudo ou na sexta de revisão. Pular dias acumula fila.</div></li>
+    <li><div><b>Responda antes de virar.</b> Em voz alta ou de cabeça. Só então clique em "Mostrar resposta".</div></li>
+    <li><div><b>Avalie com honestidade.</b> Errei: não lembrou. Difícil: lembrou com esforço. Bom: lembrou. Fácil: lembrou na hora, sem pensar.</div></li></ol></div>
+  <div class="card"><h2>Como escrever bons cards</h2><ul class="tight">
+   <li><b>Uma ideia por card.</b> Se a resposta tem mais de uma frase, divida.</li>
+   <li><b>Pergunta específica.</b> Só deve existir uma resposta certa.</li>
+   <li><b>Listas viram vários cards</b> ou um card de lacuna ("As 3 modalidades de internação são voluntária, involuntária e ___").</li>
+   <li><b>Com suas palavras</b>, mas números, prazos e nomes de leis exatos.</li>
+   <li><b>Fonte no verso</b> (artigo, resolução, autor) para conferir depois.</li>
+   <li><b>Novos por dia:</b> até ${S.settings.newPerDay}. <label>Ajustar <input type="number" id="npd" min="5" max="60" value="${S.settings.newPerDay}" style="width:80px;min-height:36px"></label></li></ul>
+   <h3 style="margin-top:18px">Exemplos</h3>
+   <div class="ex"><div><span class="chip c-us c-usp">Evite</span><p><b>F:</b> O que diz a Lei 10.216?<br><b>V:</b> (um parágrafo inteiro)</p></div><div><span class="chip c-both">Melhor</span><p><b>F:</b> Lei 10.216: prazo para comunicar internação involuntária ao Ministério Público?<br><b>V:</b> 72 horas (art. 8º, §1º)</p></div>
+   <div><span class="chip c-usp">Evite</span><p><b>F:</b> Diretrizes da PNH<br><b>V:</b> (lista de 6 itens)</p></div><div><span class="chip c-both">Melhor</span><p><b>F:</b> PNH: qual diretriz trata do espaço físico, social e de relações do serviço?<br><b>V:</b> Ambiência</p></div>
+   <div><span class="chip c-usp">Evite</span><p><b>F:</b> Alucinação<br><b>V:</b> Percepção sem objeto</p></div><div><span class="chip c-both">Melhor</span><p><b>F:</b> Percepção sem objeto real × percepção deformada de objeto real: nomes?<br><b>V:</b> Alucinação × ilusão (Dalgalarrondo)</p></div></div></div></div>`;
+  $('#npd').onchange=e=>{S.settings.newPerDay=Math.max(5,Math.min(60,+e.target.value||15));save();toast('Ajustado')};
+}
+
+/* ---------- SIMULADOS ---------- */
+let SV='novo',RUN=ls.get('rp-run'),RES=null,SEL={kind:'real',exam:'ENARE',src:'mix',n:20,topic:'',only:'all',lim:'auto'},ES=null,RF='all',tick=null,dTick=null,IMP=null;
+function vSim(){
+  if(RUN&&SV!=='run'&&SV!=='res')SV='run';
+  const tabs=[['novo','Provas reais'],['aut','Autoral'],['hist','Histórico'],['banco','Banco'],['disc','Dissertativa USP']];
+  V().innerHTML=`<h1>Simulados</h1>${SV==='run'?'':`<div class="sub">${tabs.map(([k,l])=>`<button class="${SV===k?'on':''}" data-sv="${k}">${l}</button>`).join('')}</div>`}<div id="sv"></div>`;
+  V().querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{SV=b.dataset.sv;if(SV==='aut'||SV==='novo'){SEL.kind=SV==='aut'?'autoral':'real';SEL.src='mix'}vSim()});
+  ({aut:sNovo,novo:sNovo,hist:sHist,banco:sBanco,disc:sDisc,run:sRun,res:sRes})[SV]();
+}
+const kindOf=q=>q.kind==='autoral'?'autoral':'real';
+function poolFor(){let p=(QS[SEL.exam]||[]).filter(q=>kindOf(q)===SEL.kind&&!q.annulled);
+  if(SEL.src!=='mix')p=p.filter(q=>(q.source||'')===SEL.src);
+  if(SEL.topic)p=p.filter(q=>SEL.topic.startsWith('g:')?((TMAP[q.topic]||{}).g===SEL.topic.slice(2)):SEL.topic==='seen'?(S.topics[q.topic]&&S.topics[q.topic].t):q.topic===SEL.topic);
+  if(SEL.only!=='all'){const last={};ATT.slice().reverse().forEach(a=>(a.items||[]).forEach(i=>last[i.q]=i.ok));p=p.filter(q=>SEL.only==='new'?!(q.id in last):last[q.id]===false)}
+  return p}
+function sNovo(){
+  const kq=(QS[SEL.exam]||[]).filter(q=>kindOf(q)===SEL.kind&&!q.annulled);const srcs=[...new Set(kq.map(q=>q.source||''))].filter(Boolean).sort().reverse();const aut=SEL.kind==='autoral';
+  const pool=poolFor(),full=SEL.src!=='mix',n=full?pool.length:Math.min(SEL.n,pool.length),per=SEL.exam==='ENARE'?180:150;
+  $('#sv').innerHTML=`<div class="grid g2"><div class="card">
+   <div class="row" style="margin-bottom:14px"><button class="${SEL.exam==='ENARE'?'en':''}" data-ex="ENARE">ENARE</button><button class="${SEL.exam==='USP'?'us':''}" data-ex="USP">USP</button><span class="sm mut">${kq.length} questões${aut?' autorais':''}</span></div>${aut?'<p class="note sm" style="margin:0 0 12px">Questões criadas pelo Claude no estilo de cada banca, a partir dos editais. Não caíram em prova.</p>':''}
+   <div class="grid" style="gap:12px">
+    <label>Origem<br><select id="s-src" style="width:100%"><option value="mix">Misturar (personalizado)</option>${srcs.map(s=>`<option ${SEL.src===s?'selected':''} value="${esc(s)}">${aut?'':'Prova completa: '}${esc(s)} (${kq.filter(q=>q.source===s).length})</option>`).join('')}</select></label>
+    <label>Tema<br><select id="s-top" style="width:100%"><option value="">Todos</option><option value="seen" ${SEL.topic==='seen'?'selected':''}>Só temas que já estudei</option><option value="g:base" ${SEL.topic==='g:base'?'selected':''}>SUS e políticas</option><option value="g:psi" ${SEL.topic==='g:psi'?'selected':''}>Psicologia</option>${TOPICS.map(t=>`<option value="${t.id}" ${SEL.topic===t.id?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
+    <label>Quais<br><select id="s-only" style="width:100%"><option value="all">Todas</option><option value="new" ${SEL.only==='new'?'selected':''}>Nunca feitas</option><option value="wrong" ${SEL.only==='wrong'?'selected':''}>Erradas da última vez</option></select></label>
+    ${full?'':`<label>Quantidade<br><input id="s-n" type="number" min="1" max="200" value="${SEL.n}" style="width:100%"></label>`}
+    <label>Tempo<br><select id="s-lim" style="width:100%"><option value="auto">Ritmo da prova (${per/60} min/questão)</option><option value="none" ${SEL.lim==='none'?'selected':''}>Só cronômetro</option></select></label></div>
+   <button class="pri" id="go" style="margin-top:16px" ${n?'':'disabled'}>Começar · ${n} questões${SEL.lim==='auto'&&n?' · '+hms(n*per):''}</button></div>
+  <div class="card sm"><h3>Ritmo das provas</h3><ul class="tight"><li>ENARE: 100 questões em 5h, cerca de 3 min cada.</li><li>USP: 40 questões + dissertativa em 4h. Reserve 1h40 para as objetivas.</li><li>O gabarito aparece só no final. Se fechar a página, o simulado continua de onde parou.</li></ul></div></div>`;
+  $('#sv').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{SEL.exam=b.dataset.ex;SEL.src='mix';sNovo()});
+  $('#s-src').onchange=e=>{SEL.src=e.target.value;sNovo()};$('#s-top').onchange=e=>{SEL.topic=e.target.value;sNovo()};$('#s-only').onchange=e=>{SEL.only=e.target.value;sNovo()};$('#s-lim').onchange=e=>{SEL.lim=e.target.value;sNovo()};
+  const sn=$('#s-n');if(sn)sn.onchange=()=>{SEL.n=Math.max(1,+sn.value||1);sNovo()};
+  $('#go').onclick=()=>{let qs=pool.slice();if(!full){qs.sort(()=>Math.random()-.5);qs=qs.slice(0,n)}else qs.sort((a,b)=>(a.num||0)-(b.num||0));
+    const tn=SEL.topic?(SEL.topic==='seen'?'temas estudados':SEL.topic.startsWith('g:')?GL[SEL.topic.slice(2)]:TMAP[SEL.topic].n):'';
+    RUN={kind:SEL.kind,exam:SEL.exam,title:(aut&&!full?'Autoral · ':'')+(full?SEL.src:'Personalizado'+(tn?' · '+tn:'')),qids:qs.map(q=>q.id),idx:0,ans:{},flag:{},tq:{},el:0,limit:SEL.lim==='auto'?qs.length*per:0,startedAt:new Date().toISOString(),paused:false};
+    ls.set('rp-run',RUN);SV='run';vSim()};
+}
+function sRun(){
+  const q=qById(RUN.qids[RUN.idx]),n=RUN.qids.length,ansd=Object.keys(RUN.ans).length;
+  $('#sv').innerHTML=`<div class="row" style="margin-bottom:12px"><span class="chip c-${RUN.exam==='ENARE'?'enare':'usp'}">${RUN.exam}</span><b>${esc(RUN.title)}</b><span class="sp"></span><span class="clock" id="clk"></span><button id="pz">${RUN.paused?'Continuar':'Pausar'}</button></div>
+  <div class="grid rungrid">
+   <div class="card">${RUN.paused?'<p class="big" style="text-align:center;padding:40px 0">Pausado</p>':q?`<div class="row xs mut" style="margin-bottom:8px">Questão ${RUN.idx+1} de ${n}${q.source?' · '+esc(q.source):''}${q.num&&q.kind!=='autoral'?' · nº '+q.num:''}<span class="sp"></span><span id="qclk"></span></div>
+    <div class="stem">${esc(q.stem)}</div><div style="margin-top:12px">${Object.entries(q.options||{}).map(([k,v])=>`<button class="opt ${RUN.ans[q.id]===k?'sel':''}" data-o="${esc(k)}"><b>${esc(k)}</b><span>${esc(v)}</span></button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button id="pv" ${RUN.idx?'':'disabled'}>Anterior</button><button id="fl" class="${RUN.flag[q.id]?'rose':''}">${RUN.flag[q.id]?'Marcada':'Marcar para revisar'}</button><span class="sp"></span><button id="nx" class="pri" ${RUN.idx<n-1?'':'disabled'}>Próxima</button></div>`:'<p>Questão não encontrada no banco.</p><button id="nx">Próxima</button>'}</div>
+   <div class="card"><div class="sm mut" style="margin-bottom:8px">${ansd} de ${n} respondidas</div><div class="qgrid">${RUN.qids.map((id,i)=>`<button data-j="${i}" class="${RUN.ans[id]?'ans':''} ${RUN.flag[id]?'flg':''} ${i===RUN.idx?'cur':''}">${i+1}</button>`).join('')}</div>
+   <button class="pri" id="fin" style="width:100%;margin-top:16px;justify-content:center">Finalizar e ver gabarito</button><button class="ghost" id="ab" style="width:100%;margin-top:8px;justify-content:center">Abandonar</button></div></div>`;
+  const go=i=>{RUN.idx=Math.max(0,Math.min(n-1,i));ls.set('rp-run',RUN);sRun()};
+  $('#sv').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const id=q.id;if(RUN.ans[id]===b.dataset.o)delete RUN.ans[id];else RUN.ans[id]=b.dataset.o;ls.set('rp-run',RUN);sRun()});
+  $('#sv').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  const pv=$('#pv'),nx=$('#nx'),fl=$('#fl');if(pv)pv.onclick=()=>go(RUN.idx-1);if(nx)nx.onclick=()=>go(RUN.idx+1);if(fl)fl.onclick=()=>{RUN.flag[q.id]=!RUN.flag[q.id];ls.set('rp-run',RUN);sRun()};
+  $('#pz').onclick=()=>{RUN.paused=!RUN.paused;ls.set('rp-run',RUN);sRun()};
+  $('#fin').onclick=async()=>{const left=n-ansd;if(await ask(left?'Faltam '+left+' questões sem resposta. Finalizar mesmo assim?':'Finalizar e ver o gabarito?','Finalizar'))finish()};
+  $('#ab').onclick=async()=>{if(await ask('Abandonar este simulado? Nada será salvo.','Abandonar')){clearInterval(tick);RUN=null;ls.del('rp-run');SV='novo';vSim()}};
+  clearInterval(tick);const paint=()=>{const c=$('#clk');if(!c){clearInterval(tick);return}c.textContent=RUN.limit?hms(RUN.limit-RUN.el):hms(RUN.el);c.style.color=RUN.limit&&RUN.el>RUN.limit?'var(--us)':'';const qc=$('#qclk');if(qc&&q)qc.textContent='nesta questão '+hms(RUN.tq[q.id]||0)};paint();
+  tick=setInterval(()=>{if(RUN.paused||document.hidden)return;RUN.el++;if(q)RUN.tq[q.id]=(RUN.tq[q.id]||0)+1;paint();if(RUN.el%5===0)ls.set('rp-run',RUN);if(RUN.limit&&RUN.el===RUN.limit)toast('Tempo da prova esgotado')},1000);
+}
+async function finish(){clearInterval(tick);
+  const items=RUN.qids.map(id=>{const q=qById(id)||{};const a=RUN.ans[id]||null;return{q:id,a,c:q.answer||null,ok:!!a&&a===q.answer,t:RUN.tq[id]||0,topic:q.topic||''}});
+  const att={kind:RUN.kind||'real',exam:RUN.exam,title:RUN.title,startedAt:RUN.startedAt,durationSec:RUN.el,limitSec:RUN.limit,items,score:items.filter(i=>i.ok).length,total:items.length};
+  RES=att;RUN=null;ls.del('rp-run');SV='res';RF='all';vSim();
+  if(DB){try{const r=await DB.collection('attempts').add(att);att.id=r.id;toast('Resultado salvo')}catch(e){toast('Não consegui salvar o resultado')}}else{ATT.unshift(att);ls.set('rp-att',ATT.slice(0,50))}
+}
+function sRes(){const a=RES;if(!a){SV='hist';return vSim()}
+  const by={};a.items.forEach(i=>{const k=i.topic||'—';by[k]=by[k]||[0,0];by[k][1]++;if(i.ok)by[k][0]++});
+  const slow=a.items.map((i,n)=>({i,n})).sort((x,y)=>y.i.t-x.i.t).slice(0,3);
+  const list=a.items.map((i,n)=>({i,n})).filter(({i})=>RF==='all'||(RF==='wrong'&&!i.ok)||(RF==='blank'&&!i.a));
+  $('#sv').innerHTML=`<div class="grid g3">
+   <div class="card"><div class="xs mut">Acertos</div><div class="big" style="color:var(--${a.exam==='ENARE'?'en':'us'})">${a.score}/${a.total}</div><div class="xs mut">${pct(a.score,a.total)}%</div></div>
+   <div class="card"><div class="xs mut">Tempo total</div><div class="big">${hms(a.durationSec)}</div><div class="xs mut">${a.limitSec?'limite '+hms(a.limitSec):'sem limite'}</div></div>
+   <div class="card"><div class="xs mut">Por questão</div><div class="big">${hms(a.durationSec/Math.max(1,a.total))}</div><div class="xs mut">meta ${a.exam==='ENARE'?'3:00':'2:30'}</div></div></div>
+  <div class="grid g2" style="margin-top:18px"><div class="card"><h3>Por tema</h3>${Object.entries(by).sort((x,y)=>x[1][0]/x[1][1]-y[1][0]/y[1][1]).map(([k,[o,t]])=>`<div class="hbar"><span>${esc((TMAP[k]||{n:'Sem tema'}).n)}</span><div class="bar"><i style="width:${pct(o,t)}%;background:${pct(o,t)<60?'var(--us)':'var(--ok)'}"></i></div><span style="text-align:right">${o}/${t}</span></div>`).join('')}</div>
+  <div class="card"><h3>Onde o tempo foi</h3>${slow.map(({i,n})=>`<p class="sm">Questão ${n+1}: <b>${hms(i.t)}</b> ${i.ok?'(acertou)':'(errou)'}</p>`).join('')}<button id="bk" class="pri">Voltar</button></div></div>
+  <h2 style="margin-top:26px">Gabarito</h2>
+  <div class="filters">${[['all','Todas'],['wrong','Só erradas'],['blank','Em branco']].map(([k,l])=>`<button class="${RF===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div>
+  ${list.map(({i,n})=>{const q=qById(i.q);if(!q)return`<div class="card" style="margin-bottom:12px">Questão ${n+1}: removida do banco.</div>`;
+   return`<div class="card" style="margin-bottom:12px"><div class="row xs mut"><b style="color:${i.ok?'var(--ok)':'var(--us)'}">${n+1}. ${i.ok?'Acertou':i.a?'Errou':'Em branco'}</b>${q.topic&&TMAP[q.topic]?' · '+esc(TMAP[q.topic].n):''}<span class="sp"></span>${hms(i.t)}</div><div class="stem" style="margin-top:6px">${esc(q.stem)}</div>
+   ${Object.entries(q.options||{}).map(([k,v])=>`<div class="opt btn ${k===q.answer?'right':k===i.a?'wrong':''}" style="cursor:default"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}
+   ${q.explanation?`<div class="note sm" style="margin-top:8px">${esc(q.explanation)}</div>`:''}${i.ok?'':`<button class="sm rose" data-mk="${esc(q.id)}" style="margin-top:10px">Criar flashcard</button>`}</div>`}).join('')}`;
+  $('#bk').onclick=()=>{RES=null;SV='hist';vSim()};$('#sv').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{RF=b.dataset.rf;sRes()});
+  $('#sv').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const q=qById(b.dataset.mk);FPRE={topic:q.topic||'',front:q.stem.length>300?q.stem.slice(0,300)+'…':q.stem,back:(q.answer?q.answer+') '+((q.options||{})[q.answer]||''):'')+(q.explanation?'\n'+q.explanation:'')};FV='cards';location.hash='flashcards'});
+}
+function sHist(){
+  $('#sv').innerHTML=ATT.length?`<div class="card"><table class="stack"><thead><tr><th>Data</th><th>Prova</th><th>Simulado</th><th class="n">Acertos</th><th class="n">Tempo</th><th></th></tr></thead><tbody>${ATT.map((a,i)=>`<tr><td>${esc(new Date(a.startedAt).toLocaleDateString('pt-BR'))}</td><td><span class="chip c-${a.exam==='ENARE'?'enare':'usp'}">${esc(a.exam)}</span>${a.kind==='autoral'?' <span class="chip c-rose">Autoral</span>':''}</td><td>${esc(a.title)}</td><td class="n">${a.score}/${a.total} (${pct(a.score,a.total)}%)</td><td class="n">${hms(a.durationSec)}</td><td><button class="sm" data-h="${i}">Ver</button> <button class="sm ghost" data-hd="${i}">Apagar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nenhum simulado ainda.</p>';
+  $('#sv').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{RES=ATT[+b.dataset.h];SV='res';RF='all';vSim()});
+  $('#sv').querySelectorAll('[data-hd]').forEach(b=>b.onclick=async()=>{const a=ATT[+b.dataset.hd];if(!(await ask('Apagar este simulado do histórico?','Apagar')))return;if(DB&&a.id){try{await DB.doc('attempts/'+a.id).delete()}catch(e){toast('Não consegui apagar')}}else{ATT.splice(+b.dataset.hd,1);ls.set('rp-att',ATT);sHist()}});
+}
+function parseText(txt,exam,source,defTopic){
+  const lines=txt.replace(/\r/g,'').split('\n'),out=[];let cur=null,mode='stem';
+  const push=()=>{if(cur&&cur.stem.trim()&&Object.keys(cur.options).length>=2)out.push(cur);cur=null};
+  const topicOf=s=>{s=s.trim();if(TMAP[s])return s;const l=s.toLowerCase();const t=TOPICS.find(t=>t.n.toLowerCase().includes(l));return t?t.id:defTopic};
+  const blank=()=>({exam,source,num:null,stem:'',options:{},answer:null,topic:defTopic,explanation:''});
+  for(const raw of lines){const L=raw.trim();if(!L)continue;if(/^-{3,}$/.test(L)){push();continue}let m;
+    if((m=L.match(/^(?:Q(?:uest[aã]o)?\s*(\d+)?\s*[:.)-]|(\d{1,3})\s*[).-])\s*(.*)$/i))&&(!cur||Object.keys(cur.options).length>=2)){push();cur=Object.assign(blank(),{num:+(m[1]||m[2])||null,stem:m[3]||''});mode='stem';continue}
+    if(!cur){cur=blank();mode='stem'}
+    if((m=L.match(/^gabarito\s*[:\-]?\s*\(?([A-E])\)?/i))){cur.answer=m[1].toUpperCase();mode='x';continue}
+    if((m=L.match(/^tema\s*:\s*(.+)$/i))){cur.topic=topicOf(m[1]);continue}
+    if((m=L.match(/^(?:coment[aá]rio|explica[cç][aã]o|justificativa)\s*:\s*(.*)$/i))){cur.explanation=m[1];mode='exp';continue}
+    if(mode!=='exp'&&(m=L.match(/^\(?([A-Ea-e])\s*[).:\-]\s+(.*)$/))){const k=m[1].toUpperCase();cur.options[k]=m[2];mode='opt'+k;continue}
+    if(mode==='stem')cur.stem+=(cur.stem?'\n':'')+L;else if(mode.startsWith('opt'))cur.options[mode.slice(3)]+=' '+L;else if(mode==='exp')cur.explanation+=' '+L}
+  push();return out}
+function sBanco(){
+  const cnt={};allQ().forEach(q=>{const k=q.exam+'|'+(q.source||'Sem origem')+'|'+(q.st?'s':'d');cnt[k]=(cnt[k]||0)+1});
+  $('#sv').innerHTML=`<div class="grid g2"><div class="card"><h3>No banco</h3>
+   <div class="row" style="margin-bottom:10px"><span class="chip c-enare">ENARE ${QS.ENARE.length}</span><span class="chip c-usp">USP ${QS.USP.length}</span><span class="chip c-rose">Autorais ${allQ().filter(q=>q.kind==='autoral').length}</span></div>
+   ${Object.keys(cnt).length?`<table><tbody>${Object.entries(cnt).sort().map(([k,v])=>{const[e,s,o]=k.split('|');return`<tr><td>${esc(e)}</td><td>${esc(s)}</td><td class="n">${v}</td><td>${o==='d'?`<button class="sm ghost" data-dels="${esc(k)}">Apagar</button>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">Banco vazio.</p>'}</div>
+  <div class="card"><h3>Colar questões</h3>
+   <div class="row"><label>Prova <select id="i-ex"><option>ENARE</option><option>USP</option></select></label><label style="flex:1">Origem <input id="i-src" placeholder="ENARE 2025, Gran – SUS…" style="width:100%"></label></div>
+   <label>Tema padrão <select id="i-top" style="width:100%"><option value="">Sem tema</option>${TOPICS.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select></label>
+   <textarea id="i-txt" style="min-height:200px;margin-top:8px" placeholder="1) Enunciado...&#10;A) ...&#10;B) ...&#10;C) ...&#10;D) ...&#10;E) ...&#10;Gabarito: C&#10;Comentário: opcional&#10;---"></textarea>
+   <div class="row" style="margin-top:8px"><button id="i-prev">Conferir</button><button class="pri" id="i-save" disabled>Salvar</button></div><div id="i-out" class="sm mut"></div></div></div>`;
+  $('#i-prev').onclick=()=>{IMP=parseText($('#i-txt').value,$('#i-ex').value,$('#i-src').value.trim(),$('#i-top').value);const sem=IMP.filter(q=>!q.answer).length;$('#i-out').textContent=IMP.length+' questões reconhecidas'+(sem?', '+sem+' sem gabarito':'')+'.';const s=$('#i-save');s.disabled=!IMP.length||!DB;s.textContent='Salvar '+IMP.length};
+  $('#i-save').onclick=async()=>{const b=$('#i-save');b.disabled=true;let ok=0;for(const q of IMP){try{await DB.collection('questions').add(Object.assign({},q,{createdAt:new Date().toISOString()}));ok++;b.textContent='Salvando '+ok+'/'+IMP.length}catch(e){toast('Erro ao salvar');break}}toast(ok+' questões salvas');IMP=null;sBanco()};
+  $('#sv').querySelectorAll('[data-dels]').forEach(b=>b.onclick=async()=>{const[e,s]=b.dataset.dels.split('|');const L=QS[e].filter(q=>!q.st&&(q.source||'Sem origem')===s);if(!(await ask('Apagar '+L.length+' questões de '+e+' · '+s+'?','Apagar')))return;for(const q of L){try{await DB.doc('questions/'+q.id).delete()}catch(x){}}toast('Apagadas')});
+}
+function sDisc(){
+  if(ES)return sEssay();
+  $('#sv').innerHTML=`<div class="grid g2"><div class="card"><h3>Casos</h3>${[['real','Provas reais da USP'],['autoral','Autorais'],['user','Cadastrados por você']].map(([g,l])=>{const L=CASES.map((c,i)=>({c,i})).filter(({c})=>(c.kind||'user')===g);return L.length?`<div class="xs mut" style="margin-top:12px">${l}</div>`+L.map(({c,i})=>`<div class="tp row"><span class="sp"><b>${esc(c.title.replace('Estudo de caso – ',''))}</b>${c.mirror?'<div class="xs mut">com espelho de resposta</div>':''}</span><button class="${g==='autoral'?'rose':'us'} sm" data-cs="${i}">Treinar · 60 min</button></div>`).join(''):''}).join('')||'<p class="sm mut">Nenhum caso ainda.</p>'}
+   <details style="margin-top:12px"><summary>Cadastrar caso</summary><input id="c-t" placeholder="Título" style="width:100%;margin:8px 0"><textarea id="c-e" placeholder="Enunciado"></textarea><textarea id="c-m" placeholder="Espelho de resposta (opcional)" style="margin-top:8px"></textarea><button class="pri" id="c-s" style="margin-top:8px" ${DB?'':'disabled'}>Salvar</button></details></div>
+  <div class="card"><h3>Suas respostas</h3>${ESS.length?ESS.map(e=>`<div class="tp"><b>${esc(e.title)}</b><div class="xs mut">${esc(new Date(e.at).toLocaleDateString('pt-BR'))} · ${hms(e.sec)} · ${e.words} palavras · nota ${e.score??'—'}/10</div><details><summary>Ver texto</summary><p class="sm" style="white-space:pre-wrap">${esc(e.text)}</p></details></div>`).join(''):'<p class="sm mut">Nenhuma ainda.</p>'}</div></div>`;
+  $('#sv').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.cs];ES={c,text:ls.get('rp-essay-'+c.id)||'',el:0,done:false};sEssay()});
+  const cs=$('#c-s');cs.onclick=async()=>{const t=$('#c-t').value.trim(),e=$('#c-e').value.trim();if(!t||!e)return toast('Preencha título e enunciado');cs.disabled=true;try{await DB.collection('cases').add({title:t,prompt:e,mirror:$('#c-m').value.trim(),createdAt:new Date().toISOString()});toast('Caso salvo')}catch(x){toast('Erro ao salvar');cs.disabled=false}};
+}
+function sEssay(){const c=ES.c;const words=()=>(ES.text.trim().match(/\S+/g)||[]).length;
+  $('#sv').innerHTML=`<div class="row" style="margin-bottom:10px"><b>${esc(c.title)}</b><span class="sp"></span>${ES.done?'':'<span class="clock" id="eclk"></span>'}</div>
+  <div class="grid g2"><div class="card"><div class="stem" style="font-size:16px">${esc(c.prompt)}</div></div>
+  <div class="card">${ES.done?`<h3>Espelho e autoavaliação</h3>${c.mirror?`<div class="note sm" style="white-space:pre-wrap">${esc(c.mirror)}</div>`:'<p class="sm mut">Sem espelho para este caso.</p>'}
+     <p class="sm" style="margin-top:12px">De 0 a 10 em cada critério do edital:</p>${['Compreensão do enunciado','Adequação conceitual','Coerência discursiva'].map((l,i)=>`<label>${l} <input type="number" min="0" max="10" data-sc="${i}" style="width:90px"></label><br>`).join('')}
+     <div class="row" style="margin-top:10px"><button class="pri" id="e-save" ${DB?'':'disabled'}>Salvar</button><button id="e-out">Sair</button></div>`
+   :`<textarea id="e-t" style="min-height:360px" placeholder="Sua resposta">${esc(ES.text)}</textarea><div class="row xs mut"><span id="e-w">${words()} palavras</span><span class="sp"></span><button id="e-done" class="us sm">Terminei</button><button class="ghost sm" id="e-x">Sair</button></div>`}</div></div>
+  ${ES.done?`<div class="card" style="margin-top:14px"><h3>Sua resposta</h3><p class="sm" style="white-space:pre-wrap">${esc(ES.text)}</p></div>`:''}`;
+  clearInterval(dTick);
+  if(!ES.done){const t=$('#e-t');t.oninput=()=>{ES.text=t.value;$('#e-w').textContent=words()+' palavras';ls.set('rp-essay-'+c.id,ES.text)};
+    const p=()=>{const k=$('#eclk');if(!k){clearInterval(dTick);return}k.textContent=hms(3600-ES.el);k.style.color=ES.el>3600?'var(--us)':''};p();dTick=setInterval(()=>{if(!document.hidden){ES.el++;p()}},1000);
+    $('#e-done').onclick=()=>{clearInterval(dTick);ES.done=true;ES.sc=[];sEssay()};$('#e-x').onclick=()=>{clearInterval(dTick);ES=null;sDisc()}}
+  else{$('#sv').querySelectorAll('[data-sc]').forEach(i=>i.onchange=()=>{ES.sc[+i.dataset.sc]=Math.max(0,Math.min(10,+i.value))});$('#e-out').onclick=()=>{ES=null;sDisc()};
+    $('#e-save').onclick=async()=>{const sc=ES.sc.filter(x=>x!=null&&!isNaN(x));const score=sc.length===3?Math.round((sc[0]+sc[1]+sc[2])/3*10)/10:null;try{await DB.collection('essays').add({caseId:c.id,title:c.title,text:ES.text,words:words(),sec:ES.el,score,at:new Date().toISOString()});ls.del('rp-essay-'+c.id);toast('Resposta salva');ES=null;sDisc()}catch(e){toast('Erro ao salvar')}}}
+}
+
+/* ---------- DESEMPENHO ---------- */
+function vDes(){
+  const st={},ex={ENARE:[0,0,0],USP:[0,0,0]};
+  ATT.forEach(a=>(a.items||[]).forEach(i=>{const k=i.topic||'—';st[k]=st[k]||{o:0,t:0,s:0};st[k].t++;st[k].s+=i.t;if(i.ok)st[k].o++;const e=ex[a.exam];if(e){e[1]++;e[2]+=i.t;if(i.ok)e[0]++}}));
+  const rows=Object.entries(st).filter(([k])=>k!=='—').sort((a,b)=>a[1].o/a[1].t-b[1].o/b[1].t);
+  const weak=rows.filter(([,v])=>v.t>=3&&v.o/v.t<.6).slice(0,5),seq=ATT.slice().reverse();
+  const fcR=CARDS.filter(c=>c.reps),ret=fcR.length?pct(fcR.filter(c=>(c.lapses||0)===0).length,fcR.length):0;
+  V().innerHTML=`<h1>Desempenho</h1>
+  <div class="grid g3">${['ENARE','USP'].map(k=>`<div class="card"><div class="xs mut">${k}</div><div class="big" style="color:var(--${k==='ENARE'?'en':'us'})">${pct(ex[k][0],ex[k][1])}%</div><div class="xs mut">${ex[k][0]}/${ex[k][1]} · ${hms(ex[k][2]/Math.max(1,ex[k][1]))} por questão</div></div>`).join('')}
+   <div class="card"><div class="xs mut">Simulados</div><div class="big">${ATT.length}</div><div class="xs mut">${ESS.length} dissertativas</div></div>
+   <div class="card"><div class="xs mut">Flashcards</div><div class="big" style="color:var(--rose)">${CARDS.length}</div><div class="xs mut">${fcR.length?ret+'% nunca esquecidos':'nenhum revisado'}</div></div></div>
+  ${weak.length?`<div class="note" style="margin:18px 0"><b>Prioridades:</b> ${weak.map(([k])=>esc((TMAP[k]||{}).n||k)).join('; ')}</div>`:''}
+  ${seq.length>1?`<div class="card" style="margin-top:18px"><h3>Evolução (% de acerto)</h3><div style="position:relative;min-height:200px"><svg id="evo" style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div>`:''}
+  <div class="card" style="margin-top:18px"><h3>Acerto por tema</h3>${rows.length?rows.map(([k,v])=>`<div class="hbar"><span>${esc((TMAP[k]||{n:k}).n)} <span class="xs mut">· ${hms(v.s/v.t)}/q</span></span><div class="bar"><i style="width:${pct(v.o,v.t)}%;background:${v.o/v.t<.6?'var(--us)':'var(--ok)'}"></i></div><span style="text-align:right">${pct(v.o,v.t)}%</span></div>`).join(''):'<p class="sm mut">Faça um simulado para ver seus números.</p>'}</div>`;
+  const s=$('#evo');if(s){const draw=()=>{const W=s.clientWidth,H=s.clientHeight,p=28;const pts=seq.map((a,i)=>[p+i*(W-2*p)/Math.max(1,seq.length-1),H-p-(a.score/Math.max(1,a.total))*(H-2*p),a]);
+    s.innerHTML=[0,50,100].map(v=>{const y=H-p-v/100*(H-2*p);return`<line x1="${p}" x2="${W-p}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="2" y="${y+4}" font-size="12" fill="var(--mut)">${v}</text>`}).join('')+`<line x1="${p}" x2="${W-p}" y1="${H-p-.6*(H-2*p)}" y2="${H-p-.6*(H-2*p)}" stroke="var(--rose)" stroke-dasharray="4 4"/><polyline fill="none" stroke="var(--bo)" stroke-width="2" points="${pts.map(x=>x[0]+','+x[1]).join(' ')}"/>`+pts.map(([x,y,a])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--${a.exam==='ENARE'?'en':'us'})"><title>${esc(a.exam+' · '+pct(a.score,a.total)+'%')}</title></circle>`).join('')};const ro=new ResizeObserver(draw);ro.observe(s)}
+}
+
+/* ---------- CURRÍCULO USP ---------- */
+function vCv(){
+  const calc=f=>CVC.map(c=>Math.min(c.max,CV.filter(x=>x.cat===c.id&&f(x)).length*c.p));
+  const now=calc(x=>x.st==='ok'),proj=calc(x=>x.st==='ok'||x.st==='prev');
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  V().innerHTML=`<h1>Currículo USP</h1>
+  <div class="grid g3"><div class="card"><div class="xs mut">Comprovado hoje</div><div class="big">${nf(sum(now))}</div><div class="xs mut">de 10 · ${nf(sum(now)*0.2)} na nota final</div></div>
+   <div class="card" style="background:var(--blush)"><div class="xs mut">Projeção 2028</div><div class="big" style="color:var(--rose)">${nf(sum(proj))}</div><div class="xs mut">com os previstos · ${nf(sum(proj)*0.2)} na nota final</div></div></div>
+  <p class="xs mut">Nota final USP = [(P1 + 2×P2) ÷ 3] × 0,8 + currículo × 0,2. Valores do edital 2027 da USP.</p>
+  ${CVC.map((c,i)=>{const L=CV.filter(x=>x.cat===c.id);const slots=Math.round(c.max/c.p);let ok=L.filter(x=>x.st==='ok').length,pv=L.filter(x=>x.st==='prev').length;
+   return`<section class="card" style="margin-top:14px"><div class="row"><div class="sp"><h3 style="margin:0">${esc(c.n)}</h3><div class="xs mut">${esc(c.r)} · máx. ${nf(c.max,1)}</div></div><div style="text-align:right"><b>${nf(now[i])}</b> <span class="mut sm">/ ${nf(c.max,1)}</span>${proj[i]>now[i]?`<div class="xs" style="color:var(--rose)">→ ${nf(proj[i])} previsto</div>`:''}</div></div>
+   <div class="boxes" style="margin:10px 0">${Array.from({length:slots},(_,k)=>`<i class="${k<ok?'ok':k<ok+pv?'pv':''}"></i>`).join('')}</div>
+   ${L.map(x=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span class="sp sm">${esc(x.n)}${x.h?` <span class="mut">· ${esc(x.h)}</span>`:''}</span><span class="chip ${x.st==='ok'?'c-both':'c-rose'}">${x.st==='ok'?'comprovado':'previsto'}</span><button class="sm ghost" data-cst="${esc(x.id)}">${x.st==='ok'?'Marcar previsto':'Comprovei'}</button><button class="sm ghost" data-cdl="${esc(x.id)}" aria-label="Remover">✕</button></div>`).join('')}</section>`}).join('')}
+  <div class="card" style="margin-top:14px"><h3>Adicionar atividade</h3><div class="row"><select id="cv-c">${CVC.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select><input id="cv-n" placeholder="Nome" style="flex:1 1 220px"><input id="cv-h" placeholder="Carga (ex.: 30h)" style="width:140px"><select id="cv-s"><option value="ok">Comprovado</option><option value="prev">Previsto</option></select><button class="pri" id="cv-a" ${DB?'':'disabled'}>Adicionar</button></div></div>`;
+  $('#cv-a').onclick=async()=>{const n=$('#cv-n').value.trim();if(!n)return;try{await DB.collection('cv').add({cat:$('#cv-c').value,n,h:$('#cv-h').value.trim(),st:$('#cv-s').value,at:new Date().toISOString()});toast('Adicionado')}catch(e){toast('Erro ao salvar')}};
+  V().querySelectorAll('[data-cst]').forEach(b=>b.onclick=async()=>{const x=CV.find(y=>y.id===b.dataset.cst);const d=Object.assign({},x,{st:x.st==='ok'?'prev':'ok'});delete d.id;try{await DB.doc('cv/'+x.id).set(d)}catch(e){toast('Erro')}});
+  V().querySelectorAll('[data-cdl]').forEach(b=>b.onclick=async()=>{if(!(await ask('Remover esta atividade?','Remover')))return;try{await DB.doc('cv/'+b.dataset.cdl).delete()}catch(e){toast('Erro')}});
+}
+
+/* ---------- PROVAS ---------- */
+function vGuia(){
+  const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  V().innerHTML=`<h1>As provas</h1>
+  <div class="grid g2"><div class="card" style="border-top:5px solid var(--en)"><h2 style="color:var(--en)">ENARE · FGV</h2><ul class="tight sm">
+   <li>100 questões objetivas: 20 de conhecimentos gerais (SUS e políticas) e 80 de Psicologia.</li><li>2026: 13/09, das 13h30 às 18h30. Cerca de 3 min por questão.</li>
+   <li>Lista temas, sem bibliografia: estude pela legislação e pelas resoluções do CFP.</li><li>Estilo FGV: enunciados longos e alternativas parecidas. Leia o comando antes do texto.</li>
+   <li>${L('https://www.gov.br/hubrasil/pt-br/ensino-e-pesquisa/exame-nacional-de-residencia-enare','Página oficial')}</li></ul></div>
+  <div class="card" style="border-top:5px solid var(--us)"><h2 style="color:var(--us)">USP · FUVEST</h2><ul class="tight sm">
+   <li>P1: 40 questões (8 gerais, 7 de interpretação de texto, 25 de Psicologia). P2: estudo de caso dissertativo. 4h no total, às 13h.</li>
+   <li>Menos de 30% na P1 elimina. Só os melhores (4× as vagas) têm a P2 corrigida.</li><li>Nota final = [(P1 + 2×P2) ÷ 3] × 0,8 + currículo × 0,2.</li>
+   <li>Bibliografia fechada no Anexo XII.</li><li>${L('https://www.fuvest.br/residencia-area-profissional-da-saude/','Página da FUVEST')} (provas anteriores)</li></ul></div></div>
+  <div class="grid g2" style="margin-top:18px"><div class="card sm"><h3>Usando o Gran</h3><ul class="tight">
+   <li>ENARE: filtre banca FGV e residência multiprofissional – Psicologia. USP: filtre FUVEST e complete com as provas do site.</li>
+   <li>Videoaula só no que não entendeu lendo, em 1,5x com o PDF aberto.</li><li>Questões depois de cada tema valem mais do que mais uma aula.</li></ul></div>
+  <div class="card sm"><h3>Bibliografia de Psicologia da USP</h3><ul class="tight">
+   <li>${L('https://site.cfp.org.br/wp-content/uploads/2022/06/WEB_29535_Codigo_de_etica_da_profissao_14.04-1.pdf','Código de Ética do Psicólogo')}</li>
+   <li>${L('https://site.cfp.org.br/wp-content/uploads/2019/11/ServHosp_web1.pdf','CFP – Serviços hospitalares do SUS (2019)')} · ${L('https://site.cfp.org.br/wp-content/uploads/2013/07/Saude_mental.pdf','CFP – Regulação dos serviços de saúde mental (2013)')}</li>
+   <li>${L('https://site.cfp.org.br/wp-content/uploads/2018/05/RESOLU%C3%87%C3%83O-N%C2%BA-11-DE-11-DE-MAIO-DE-2018.pdf','Res. CFP 11/2018')} · ${L('https://site.cfp.org.br/parametros-para-assistencia-psicologica-em-saude/conheca-a-resolucao-17-2022/','Res. CFP 17/2022')}</li>
+   <li>${L('https://bvsms.saude.gov.br/bvs/saudelegis/gm/2010/anexos/anexos_prt4279_30_12_2010.pdf','Portaria 4.279/2010')} · ${L('http://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10216.htm','Lei 10.216/2001')} · ${L('https://bvsms.saude.gov.br/bvs/publicacoes/clinica_ampliada_compartilhada.pdf','Clínica ampliada e compartilhada')}</li>
+   <li>${L('https://bvsms.saude.gov.br/bvs/publicacoes/guia_pratico_matriciamento_saudemental.pdf','Guia de Matriciamento')} · ${L('https://www.scielo.br/j/epsic/a/FbK3GQ3CR4PDPKGNHZQ3bSk/?format=pdf&lang=pt','Dimenstein (2000)')} · ${L('https://www.scielo.br/j/pcp/a/7kfdXmcqnXkY7gtKnhX5VZS/?format=pdf&lang=pt','Leonardi & Meyer (2015)')}</li>
+   <li>${L('https://doi.org/10.1590/1809-441420180010','Moraes & Macedo (2018)')} · ${L('https://pepsic.bvsalud.org/scielo.php?script=sci_arttext&pid=S0101-48382014000200007&lng=pt&nrm=iso','Moretto & Priszkulnik (2014)')} · ${L('https://www.portalnepas.org.br/abcshs/article/view/800/695','Casanova et al. (2015)')} · ${L('https://www.fiocruzbrasilia.fiocruz.br/wp-content/uploads/2020/10/livro_saude_mental_covid19_Fiocruz.pdf','Fiocruz (2020)')}</li>
+   <li>Livros: Bleger, <i>Temas de psicologia</i>; Cunha, <i>Psicodiagnóstico-V</i>; Dalgalarrondo, <i>Psicopatologia e semiologia</i> (caps. 1–3); Moretto (2016).</li></ul></div></div>`;
+}
+
+/* ---------- nuvem ---------- */
+async function boot(){
+  try{const r=await fetch('banco.json');const b=await r.json();STQ=(b.questions||[]).map(q=>Object.assign(q,{st:1}));STC=(b.cases||[]).map(c=>Object.assign(c,{st:1}));remix()}catch(e){}
+  const a=ls.get('rp-att');if(Array.isArray(a))ATT=a;
+  route();setSync();
+  let db=null;try{db=await window.claude.use('db')}catch(e){db=null}
+  if(!db){setSync();return}
+  DB=db;cloud=true;
+  const to=setTimeout(()=>{$('#sync').textContent='Sua conta ainda não respondeu'},10000);
+  try{const s=await DB.doc('state/main').get();clearTimeout(to);if(s.exists){S=merge(JSON.parse(JSON.stringify(s.data())));ls.set('rp-state',S)}else await DB.doc('state/main').set(JSON.parse(JSON.stringify(S)));setSync()}
+  catch(e){clearTimeout(to);$('#sync').textContent='Sem acesso à nuvem agora';DB=null;cloud=false;return}
+  const busy=()=>{const h=location.hash.slice(1);return(h==='simulados'&&(SV==='run'||ES||SV==='banco'))||(h==='flashcards'&&(FS||FV==='cards'&&document.activeElement&&document.activeElement.matches('textarea,input')))};
+  const rr=()=>{if(!busy())route()};
+  const map=snap=>snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+  ['ENARE','USP'].forEach(ex=>DB.collection('questions').where('exam','==',ex).limit(1000).onSnapshot(s=>{DBQ[ex]=map(s);remix();rr()},()=>{}));
+  DB.collection('attempts').orderBy('startedAt','desc').limit(300).onSnapshot(s=>{ATT=map(s);rr()},()=>{});
+  DB.collection('cases').limit(200).onSnapshot(s=>{DBC=map(s);remix();rr()},()=>{});
+  DB.collection('essays').orderBy('at','desc').limit(200).onSnapshot(s=>{ESS=map(s);rr()},()=>{});
+  DB.collection('cards').limit(1000).onSnapshot(s=>{CARDS=map(s);rr()},()=>{});
+  DB.collection('cv').limit(200).onSnapshot(s=>{CV=map(s);rr()},()=>{});
+  route();
+}
+boot();
+(async()=>{try{const d=await window.claude.use('desktop');const b=$('#inst');if(!d||!d.install)return;const st=await d.install.state();if(st==='available'){b.hidden=false;b.onclick=async()=>{try{await d.install.request()}catch(e){toast('Não foi possível instalar agora')}}}}catch(e){}})();
+}
+</script>
+</body>
+</html>
